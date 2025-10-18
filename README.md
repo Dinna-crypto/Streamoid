@@ -103,7 +103,8 @@ curl "http://localhost:8080/api/products/search?brand=BloomWear&maxPrice=2500"
 - Replace http://localhost:8080 with your server's actual URL and port if different.
 - Use the Upload API to insert products, then List or Search to verify and retrieve data.
 - The partial failure response helps identify rows that failed during CSV upload.
+- Created Frontend with receiving csv file and validateing and updating the products data
 - Back button take to  the previous page which filtered or uploaded
 - Home button take to main page 
-- Can use any format type in search filter, it converts in lower case and trialing spaces 
+- Can use any format type in search filter, it converts in lower case and trialing spaces
 
