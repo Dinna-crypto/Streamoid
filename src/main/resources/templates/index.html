@@ -1,0 +1,192 @@
+
+ <!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <title>CSV Upload, Preview & Filters</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 2rem;
+    }
+    h1, h2, h3 {
+      margin-bottom: 0.75rem;
+    }
+    form label {
+      margin-right: 1rem;
+    }
+    input[type="text"],
+    input[type="number"] {
+      padding: 0.3rem;
+      width: 120px;
+      margin-left: 0.3rem;
+    }
+    button {
+      padding: 0.4rem 1rem;
+      cursor: pointer;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin-top: 1rem;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 0.5rem 0.75rem;
+      text-align: left;
+    }
+    th {
+      background: #f0f0f0;
+    }
+    .pagination {
+      margin-top: 1.5rem;
+      text-align: center;
+    }
+    .pagination a {
+      padding: 0.4em 0.8em;
+      margin: 0 2px;
+      text-decoration: none;
+      background: #ececec;
+      color: #444;
+      border-radius: 4px;
+    }
+    .pagination .current {
+      font-weight: bold;
+      text-decoration: underline;
+      background: #a3d5ff;
+    }
+    .message {
+      margin-bottom: 1.5rem;
+      padding: 0.5rem 1rem;
+      border-radius: 4px;
+    }
+    .success {
+      background-color: #ccf5d5;
+      color: #0a5b19;
+    }
+    .error {
+      background-color: #f8d7da;
+      color: #721c24;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Product CSV Upload, Filter & View</h1>
+
+  <!-- Success  Messages -->
+  <div th:if="${successMessage}" class="message success" th:text="${successMessage}"></div>
+  <div th:if="${errors}" class="message error">
+    <p>Errors during CSV upload:</p>
+    <ul>
+      <li th:each="err : ${errors}" th:text="${err}"></li>
+    </ul>
+  </div>
+
+  
+
+
+  <!-- CSV Upload Form -->
+  <h2>Upload CSV</h2>
+  <button type="button" onclick="window.location.href='/'">Home</button>
+  <form th:action="@{/upload}" method="post" enctype="multipart/form-data">
+    <input type="file" name="file" accept=".csv" required />
+    <button type="submit">Upload</button>
+    <button type="button" onclick="window.history.back()">Back</button>
+  </form>
+
+  <!-- Search & Filter -->
+  <div class="filters-container">
+    <h3>Search & Filter</h3>
+    <form th:action="@{/}" method="get">
+      <label>
+        Brand:
+        <input type="text" name="brand" th:value="${brand}" placeholder="Enter brand" />
+      </label>
+      <label>
+        Color:
+        <input type="text" name="color" th:value="${color}" placeholder="Enter color" />
+      </label>
+      <label>
+        Price Range:
+        <input type="number" name="minPrice" th:value="${minPrice}" placeholder="Min" />
+        -
+        <input type="number" name="maxPrice" th:value="${maxPrice}" placeholder="Max" />
+      </label>
+      <button type="submit">Search</button>
+    </form>
+  </div>
+
+  <!-- Filtered Products -->
+  <div th:if="${products}">
+    <h3>Filtered Products</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>SKU</th>
+          <th>Name</th>
+          <th>Brand</th>
+          <th>Color</th>
+          <th>Size</th>
+          <th>MRP</th>
+          <th>Price</th>
+          <th>Quantity</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="p : ${products}">
+          <td th:text="${p.sku}"></td>
+          <td th:text="${p.name}"></td>
+          <td th:text="${p.brand}"></td>
+          <td th:text="${p.color}"></td>
+          <td th:text="${p.size}"></td>
+          <td th:text="${p.mrp}"></td>
+          <td th:text="${p.price}"></td>
+          <td th:text="${p.quantity}"></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  <div class="pagination" th:if="${totalPages > 0}">
+    <span th:each="i : ${#numbers.sequence(0, totalPages - 1)}">
+      <a th:href="@{/(brand=${brand},color=${color},minPrice=${minPrice},maxPrice=${maxPrice},page=${i})}"
+         th:text="${i + 1}"
+         th:classappend="${i == currentPage} ? 'current' : ''"></a>
+    </span>
+  </div>
+
+  <!-- Valid CSV Preview -->
+  <div th:if="${validRows}">
+    <h3>Valid CSV Upload Preview</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>SKU</th>
+          <th>Name</th>
+          <th>Brand</th>
+          <th>Color</th>
+          <th>Size</th>
+          <th>MRP</th>
+          <th>Price</th>
+          <th>Quantity</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="p : ${validRows}">
+          <td th:text="${p.sku}"></td>
+          <td th:text="${p.name}"></td>
+          <td th:text="${p.brand}"></td>
+          <td th:text="${p.color}"></td>
+          <td th:text="${p.size}"></td>
+          <td th:text="${p.mrp}"></td>
+          <td th:text="${p.price}"></td>
+          <td th:text="${p.quantity}"></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</body>
+</html>
+
